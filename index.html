@@ -1145,6 +1145,30 @@
         border: 1px solid var(--dim);
         padding: 20px;
         border-left: 3px solid var(--red);
+        max-height: 400px;
+        overflow-y: auto;
+      }
+
+      .stats-panel::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .stats-panel::-webkit-scrollbar-track {
+        background: #0a0a0a;
+      }
+
+      .stats-panel::-webkit-scrollbar-thumb {
+        background: var(--dim);
+        border-radius: 4px;
+      }
+
+      .stats-panel::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+
+      .stats-panel {
+        scrollbar-color: var(--dim) #0a0a0a;
+        scrollbar-width: thin;
       }
 
       .stats-panel-title {

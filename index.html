@@ -1,0 +1,2368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>TYPING DUEL</title>
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --black: #0a0a0a;
+        --white: #f0ece3;
+        --red: #ff2d2d;
+        --yellow: #f5c400;
+        --green: #00e87a;
+        --blue: #1a8fff;
+        --dim: #2a2a2a;
+        --mid: #444;
+        --p1: #ff2d2d;
+        --p2: #1a8fff;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--black);
+        color: var(--white);
+        font-family: "Space Mono", monospace;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.08) 2px,
+          rgba(0, 0, 0, 0.08) 4px
+        );
+        pointer-events: none;
+        z-index: 999;
+      }
+
+      .screen {
+        display: none;
+        min-height: 100vh;
+      }
+      .screen.active {
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ══════════ LOBBY ══════════ */
+      #lobby {
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #lobby::after {
+        content: "TYPE";
+        position: absolute;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 40vw;
+        color: rgba(255, 255, 255, 0.015);
+        pointer-events: none;
+        user-select: none;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+      }
+
+      .logo {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(60px, 12vw, 120px);
+        letter-spacing: 0.12em;
+        line-height: 1;
+        text-align: center;
+        position: relative;
+      }
+
+      .logo .t1 {
+        color: var(--red);
+      }
+      .logo .t2 {
+        color: var(--white);
+      }
+
+      .logo::after {
+        content: "TYPING DUEL";
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        color: transparent;
+        -webkit-text-stroke: 1px rgba(255, 45, 45, 0.3);
+        pointer-events: none;
+      }
+
+      .tagline {
+        font-family: "Syne", sans-serif;
+        font-size: 13px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--mid);
+        margin: 8px 0 40px;
+        text-align: center;
+      }
+
+      .lobby-card {
+        background: #111;
+        border: 1px solid var(--dim);
+        padding: 36px 40px;
+        width: 100%;
+        max-width: 460px;
+        position: relative;
+      }
+
+      .lobby-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 3px;
+        height: 100%;
+        background: var(--red);
+      }
+
+      .field-label {
+        font-size: 10px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--mid);
+        margin-bottom: 8px;
+        display: block;
+      }
+
+      .field-input {
+        width: 100%;
+        background: var(--dim);
+        border: 1px solid #333;
+        color: var(--white);
+        font-family: "Space Mono", monospace;
+        font-size: 15px;
+        padding: 12px 14px;
+        outline: none;
+        transition: border-color 0.2s;
+        margin-bottom: 20px;
+      }
+
+      .field-input:focus {
+        border-color: var(--red);
+      }
+
+      .field-row {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .diff-btn {
+        flex: 1;
+        padding: 10px;
+        background: var(--dim);
+        border: 1px solid #333;
+        color: var(--mid);
+        font-family: "Space Mono", monospace;
+        font-size: 12px;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        transition: all 0.15s;
+      }
+
+      .diff-btn:hover {
+        border-color: #666;
+        color: var(--white);
+      }
+      .diff-btn.easy.active {
+        background: var(--green);
+        border-color: var(--green);
+        color: var(--black);
+      }
+      .diff-btn.medium.active {
+        background: var(--yellow);
+        border-color: var(--yellow);
+        color: var(--black);
+      }
+      .diff-btn.hard.active {
+        background: var(--red);
+        border-color: var(--red);
+        color: var(--white);
+      }
+
+      .cta-btn {
+        width: 100%;
+        padding: 16px;
+        background: var(--red);
+        border: none;
+        color: var(--white);
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 22px;
+        letter-spacing: 0.2em;
+        cursor: pointer;
+        transition: all 0.15s;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .cta-btn::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.15),
+          transparent
+        );
+        transition: left 0.4s;
+      }
+
+      .cta-btn:hover::after {
+        left: 100%;
+      }
+      .cta-btn:hover {
+        background: #ff4444;
+      }
+      .cta-btn:active {
+        transform: translateY(1px);
+      }
+
+      .status-msg {
+        margin-top: 20px;
+        font-size: 12px;
+        color: var(--mid);
+        text-align: center;
+        min-height: 20px;
+        letter-spacing: 0.1em;
+      }
+
+      .status-msg.waiting {
+        color: var(--yellow);
+      }
+      .status-msg.error {
+        color: var(--red);
+      }
+
+      /* ══════════ COUNTDOWN ══════════ */
+      #countdown {
+        align-items: center;
+        justify-content: center;
+        background: var(--black);
+      }
+
+      .countdown-num {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: min(50vw, 300px);
+        color: var(--white);
+        line-height: 1;
+        animation: countPop 0.5s ease-out;
+        position: relative;
+      }
+
+      .countdown-num.go {
+        color: var(--green);
+        font-size: min(45vw, 260px);
+      }
+
+      @keyframes countPop {
+        0% {
+          transform: scale(1.5);
+          opacity: 0;
+        }
+        60% {
+          transform: scale(0.95);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .round-label {
+        font-family: "Syne", sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        color: var(--mid);
+        margin-bottom: 16px;
+      }
+
+      /* ══════════ GAME ══════════ */
+      #game {
+        flex-direction: column;
+      }
+
+      .game-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--dim);
+        background: #0d0d0d;
+      }
+
+      .game-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 24px;
+        letter-spacing: 0.15em;
+        color: var(--red);
+      }
+
+      .round-info {
+        font-size: 11px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--mid);
+      }
+
+      .score-display {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .score-pip {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--dim);
+      }
+      .score-pip.p1 {
+        background: var(--p1);
+      }
+      .score-pip.p2 {
+        background: var(--p2);
+      }
+
+      .players-hud {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1px;
+        background: var(--dim);
+        border-bottom: 1px solid var(--dim);
+      }
+
+      .player-hud {
+        background: #0d0d0d;
+        padding: 12px 16px;
+      }
+
+      .player-name-hud {
+        font-family: "Syne", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .player-badge {
+        font-size: 8px;
+        padding: 1px 4px;
+        letter-spacing: 0.1em;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .p-color-0 {
+        --p-color: #ff2d2d;
+      }
+      .p-color-1 {
+        --p-color: #1a8fff;
+      }
+      .p-color-2 {
+        --p-color: #00e87a;
+      }
+      .p-color-3 {
+        --p-color: #f5c400;
+      }
+      .p-color-4 {
+        --p-color: #ff00ff;
+      }
+      .p-color-5 {
+        --p-color: #00ffff;
+      }
+      .p-color-6 {
+        --p-color: #ff8800;
+      }
+      .p-color-7 {
+        --p-color: #8800ff;
+      }
+      .p-color-8 {
+        --p-color: #ffffff;
+      }
+      .p-color-9 {
+        --p-color: #aaaaaa;
+      }
+
+      .player-hud .player-name-hud {
+        color: var(--p-color, var(--white));
+      }
+      .player-hud .player-badge {
+        background: var(--p-color, var(--white));
+        color: var(--black);
+      }
+      .player-hud .progress-bar-fill {
+        background: var(--p-color, var(--white));
+      }
+      .player-hud .stat-value {
+        color: var(--p-color, var(--white));
+      }
+
+      .progress-bar-wrap {
+        height: 6px;
+        background: var(--dim);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        width: 0%;
+        transition: width 0.15s ease-out;
+        position: relative;
+      }
+
+      .progress-bar-fill::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 20px;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.4);
+        filter: blur(4px);
+      }
+
+      .player-stats-row {
+        display: flex;
+        gap: 16px;
+        margin-top: 8px;
+      }
+      .stat-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .stat-value {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 22px;
+        line-height: 1;
+      }
+
+      .stat-label {
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--mid);
+        margin-top: 2px;
+      }
+
+      .progress-pct {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 14px;
+        color: var(--mid);
+        margin-top: 4px;
+        letter-spacing: 0.1em;
+      }
+
+      /* Sentence Display */
+      .sentence-area {
+        flex: 1;
+        padding: 32px 28px 16px;
+        display: flex;
+        flex-direction: column;
+        max-width: 900px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      .sentence-label {
+        font-size: 10px;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--mid);
+        margin-bottom: 20px;
+      }
+
+      .sentence-display {
+        font-family: "Space Mono", monospace;
+        font-size: clamp(16px, 2.5vw, 22px);
+        line-height: 1.7;
+        letter-spacing: 0.03em;
+        min-height: 80px;
+        margin-bottom: 28px;
+        word-break: break-word;
+      }
+
+      .char-correct {
+        color: var(--green);
+      }
+      .char-wrong {
+        color: var(--red);
+        background: rgba(255, 45, 45, 0.18);
+        border-radius: 2px;
+      }
+      .char-pending {
+        color: #555;
+      }
+      .char-cursor {
+        border-left: 2px solid var(--white);
+        animation: blink 0.7s step-end infinite;
+        margin-left: -1px;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          border-color: var(--white);
+        }
+        50% {
+          border-color: transparent;
+        }
+      }
+
+      /* Error count badge */
+      .error-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        color: var(--red);
+        margin-bottom: 8px;
+        min-height: 18px;
+        font-family: "Space Mono", monospace;
+      }
+
+      .input-wrap {
+        position: relative;
+      }
+
+      .typing-input {
+        width: 100%;
+        background: #111;
+        border: 1px solid var(--dim);
+        border-top: 3px solid var(--red);
+        color: var(--white);
+        font-family: "Space Mono", monospace;
+        font-size: 17px;
+        padding: 16px 18px;
+        outline: none;
+        resize: none;
+        height: 56px;
+        overflow: hidden;
+        transition: border-color 0.15s;
+        caret-color: var(--red);
+      }
+
+      .typing-input:focus {
+        border-top-color: var(--yellow);
+      }
+      .typing-input.has-error {
+        border-top-color: var(--red) !important;
+      }
+
+      .input-hint {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 10px;
+        color: var(--mid);
+        letter-spacing: 0.15em;
+        pointer-events: none;
+      }
+
+      /* ══════════ SPEED METER ══════════ */
+      .speed-meter {
+        margin-top: 20px;
+        border: 1px solid var(--dim);
+        background: #0d0d0d;
+        padding: 16px 18px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .speed-meter::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 3px;
+        height: 100%;
+        background: var(--speed-color, var(--mid));
+        transition: background 0.5s;
+      }
+
+      .speed-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .speed-label {
+        font-size: 9px;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--mid);
+      }
+
+      .speed-wpm-big {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 36px;
+        line-height: 1;
+        color: var(--speed-color, var(--mid));
+        transition: color 0.5s;
+        letter-spacing: 0.05em;
+      }
+
+      .speed-wpm-unit {
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        color: var(--mid);
+        margin-left: 4px;
+      }
+
+      .speed-track {
+        position: relative;
+        height: 48px;
+        background: #111;
+        border: 1px solid var(--dim);
+        overflow: hidden;
+      }
+
+      .speed-ticks {
+        position: absolute;
+        inset: 0;
+        display: flex;
+      }
+
+      .speed-tick {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        width: 1px;
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .speed-tick-label {
+        position: absolute;
+        bottom: 3px;
+        font-size: 8px;
+        letter-spacing: 0.1em;
+        color: #333;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+
+      .speed-animal-wrap {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        left: 0%;
+        transition: left 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        pointer-events: none;
+      }
+
+      .speed-animal-emoji {
+        font-size: 26px;
+        line-height: 1;
+        filter: drop-shadow(0 0 6px var(--speed-color, #444));
+        transition: filter 0.5s;
+        animation: animalBob 0.6s ease-in-out infinite alternate;
+      }
+
+      @keyframes animalBob {
+        from {
+          transform: translateY(0px);
+        }
+        to {
+          transform: translateY(-3px);
+        }
+      }
+
+      .speed-animal-name {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        color: var(--speed-color, var(--mid));
+        white-space: nowrap;
+        margin-top: 1px;
+        transition: color 0.5s;
+      }
+
+      .speed-trail {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.04)
+        );
+        transition: width 0.4s ease-out;
+        pointer-events: none;
+      }
+
+      .speed-tiers {
+        display: flex;
+        gap: 0;
+        margin-top: 10px;
+        border: 1px solid var(--dim);
+        overflow: hidden;
+      }
+
+      .speed-tier {
+        flex: 1;
+        padding: 6px 4px;
+        text-align: center;
+        border-right: 1px solid var(--dim);
+        cursor: default;
+        transition: background 0.2s;
+        position: relative;
+      }
+
+      .speed-tier:last-child {
+        border-right: none;
+      }
+
+      .speed-tier.active-tier {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .speed-tier-emoji {
+        font-size: 14px;
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .speed-tier-name {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        display: block;
+        color: var(--mid);
+        transition: color 0.3s;
+      }
+
+      .speed-tier.active-tier .speed-tier-name {
+        color: var(--speed-color, var(--white));
+      }
+
+      .speed-tier-range {
+        font-size: 8px;
+        letter-spacing: 0.05em;
+        color: #333;
+        display: block;
+        margin-top: 1px;
+      }
+
+      .speed-tier.active-tier .speed-tier-range {
+        color: #555;
+      }
+
+      .speed-tier.active-tier::after {
+        content: "";
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--speed-color, var(--white));
+      }
+
+      /* ══════════ RESULT ══════════ */
+      #result {
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        background: var(--black);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .result-glow {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.06;
+        pointer-events: none;
+      }
+
+      .result-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(48px, 10vw, 100px);
+        letter-spacing: 0.1em;
+        text-align: center;
+        line-height: 1;
+        margin-bottom: 6px;
+      }
+
+      .result-title.win {
+        color: var(--green);
+      }
+      .result-title.lose {
+        color: var(--red);
+      }
+      .result-title.draw {
+        color: var(--yellow);
+      }
+
+      .result-subtitle {
+        font-family: "Syne", sans-serif;
+        font-size: 12px;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--mid);
+        text-align: center;
+        margin-bottom: 40px;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        width: 100%;
+        max-width: 600px;
+        margin-bottom: 32px;
+      }
+
+      .stat-card {
+        background: #111;
+        border: 1px solid var(--dim);
+        padding: 20px 24px;
+        position: relative;
+      }
+
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+      }
+
+      .stat-card.p1::before {
+        background: var(--p1);
+      }
+      .stat-card.p2::before {
+        background: var(--p2);
+      }
+
+      .stat-card-name {
+        font-family: "Syne", sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+
+      .stat-card.p1 .stat-card-name {
+        color: var(--p1);
+      }
+      .stat-card.p2 .stat-card-name {
+        color: var(--p2);
+      }
+
+      .stat-card-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 8px;
+      }
+
+      .stat-card-label {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--mid);
+      }
+
+      .stat-card-val {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 28px;
+        letter-spacing: 0.05em;
+      }
+
+      .stat-card.p1 .stat-card-val {
+        color: var(--p1);
+      }
+      .stat-card.p2 .stat-card-val {
+        color: var(--p2);
+      }
+
+      .result-score {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 48px;
+        letter-spacing: 0.15em;
+        text-align: center;
+        margin-bottom: 32px;
+        color: var(--white);
+      }
+
+      .result-score span {
+        color: var(--mid);
+        font-size: 32px;
+      }
+
+      .next-btn {
+        padding: 14px 48px;
+        background: transparent;
+        border: 2px solid var(--white);
+        color: var(--white);
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 20px;
+        letter-spacing: 0.25em;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-transform: uppercase;
+      }
+
+      .next-btn:hover {
+        background: var(--white);
+        color: var(--black);
+      }
+
+      /* ══════════ MATCH END ══════════ */
+      #match-end {
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+      }
+
+      .champion-label {
+        font-family: "Syne", sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.5em;
+        text-transform: uppercase;
+        color: var(--yellow);
+        margin-bottom: 16px;
+      }
+
+      .champion-name {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(50px, 12vw, 120px);
+        letter-spacing: 0.08em;
+        text-align: center;
+        color: var(--white);
+        line-height: 1;
+        margin-bottom: 8px;
+      }
+
+      .champion-sub {
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--mid);
+        text-align: center;
+        margin-bottom: 40px;
+      }
+
+      .trophy {
+        font-size: 80px;
+        margin-bottom: 16px;
+      }
+
+      .waiting-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        backdrop-filter: blur(4px);
+      }
+
+      .waiting-overlay.hidden {
+        display: none;
+      }
+
+      .waiting-text {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 32px;
+        letter-spacing: 0.2em;
+        color: var(--white);
+        margin-bottom: 8px;
+      }
+
+      .waiting-sub {
+        font-size: 12px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--mid);
+      }
+
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 2px solid var(--dim);
+        border-top-color: var(--red);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-bottom: 20px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .notif {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-80px);
+        background: #111;
+        border: 1px solid var(--dim);
+        border-top: 3px solid var(--yellow);
+        padding: 12px 24px;
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        z-index: 200;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        white-space: nowrap;
+      }
+
+      .notif.show {
+        transform: translateX(-50%) translateY(0);
+      }
+      .notif.success {
+        border-top-color: var(--green);
+      }
+      .notif.error {
+        border-top-color: var(--red);
+      }
+
+      .finished-badge {
+        display: inline-block;
+        background: var(--green);
+        color: var(--black);
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 14px;
+        letter-spacing: 0.2em;
+        padding: 2px 10px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+
+      @keyframes flashGreen {
+        0% {
+          color: var(--green);
+          transform: scale(1.2);
+        }
+        100% {
+          color: inherit;
+          transform: scale(1);
+        }
+      }
+
+      .flash {
+        animation: flashGreen 0.4s ease-out;
+      }
+
+      /* Shake animation for wrong keys */
+      @keyframes shakeInput {
+        0% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-5px);
+        }
+        40% {
+          transform: translateX(5px);
+        }
+        60% {
+          transform: translateX(-3px);
+        }
+        80% {
+          transform: translateX(3px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+      .shake {
+        animation: shakeInput 0.25s ease;
+      }
+
+      @media (max-width: 600px) {
+        .players-hud {
+          grid-template-columns: 1fr;
+        }
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+        .lobby-card {
+          padding: 24px 20px;
+        }
+        .sentence-area {
+          padding: 20px 16px 12px;
+        }
+        .speed-tiers {
+          flex-wrap: wrap;
+        }
+        .speed-tier {
+          min-width: 60px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      class="notif"
+      id="notif"
+    ></div>
+
+    <!-- ════════════════════════ LOBBY ════════════════════════ -->
+    <div
+      class="screen active"
+      id="lobby"
+    >
+      <div class="logo">
+        <span class="t1">TYPING</span> <span class="t2">DUEL</span>
+      </div>
+      <div class="tagline">LAN Multiplayer Typing Race</div>
+
+      <div class="lobby-card">
+        <label class="field-label">Your Name</label>
+        <input
+          class="field-input"
+          id="playerName"
+          placeholder="Enter your name..."
+          maxlength="20"
+          autocomplete="off"
+        />
+
+        <label class="field-label">Room ID</label>
+        <input
+          class="field-input"
+          id="roomId"
+          placeholder="default"
+          maxlength="20"
+          autocomplete="off"
+        />
+
+        <label class="field-label">Difficulty</label>
+        <div class="field-row">
+          <button
+            class="diff-btn easy"
+            data-diff="easy"
+          >
+            Easy
+          </button>
+          <button
+            class="diff-btn medium active"
+            data-diff="medium"
+          >
+            Medium
+          </button>
+          <button
+            class="diff-btn hard"
+            data-diff="hard"
+          >
+            Hard
+          </button>
+        </div>
+
+        <button
+          class="cta-btn"
+          id="joinBtn"
+        >
+          CONNECT & READY
+        </button>
+        <div
+          class="status-msg"
+          id="statusMsg"
+        >
+          Enter your name and connect to a room
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ COUNTDOWN ════════════════════════ -->
+    <div
+      class="screen"
+      id="countdown"
+    >
+      <div
+        class="round-label"
+        id="roundLabel"
+      >
+        ROUND 1
+      </div>
+      <div
+        class="countdown-num"
+        id="countNum"
+      >
+        3
+      </div>
+    </div>
+
+    <!-- ════════════════════════ GAME ════════════════════════ -->
+    <div
+      class="screen"
+      id="game"
+    >
+      <div class="game-header">
+        <div class="game-title">TYPING DUEL</div>
+        <div
+          class="round-info"
+          id="roundInfo"
+        >
+          ROUND 1 / 3
+        </div>
+        <div
+          class="score-display"
+          id="scoreDisplay"
+        ></div>
+      </div>
+
+      <div
+        class="players-hud"
+        id="playersHud"
+      ></div>
+
+      <div class="sentence-area">
+        <div class="sentence-label">TYPE THIS SENTENCE</div>
+        <div
+          class="sentence-display"
+          id="sentenceDisplay"
+        >
+          Waiting for game to start...
+        </div>
+        <div
+          class="error-badge"
+          id="errorBadge"
+        ></div>
+        <div class="input-wrap">
+          <textarea
+            class="typing-input"
+            id="typingInput"
+            placeholder="Start typing when the game begins..."
+            disabled
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            rows="1"
+          ></textarea>
+          <span
+            class="input-hint"
+            id="inputHint"
+            >ENTER TO SUBMIT</span
+          >
+        </div>
+
+        <!-- ══ SPEED METER ══ -->
+        <div
+          class="speed-meter"
+          id="speedMeter"
+          style="--speed-color: #444"
+        >
+          <div class="speed-header">
+            <span class="speed-label">Your Speed</span>
+            <div style="display: flex; align-items: baseline; gap: 4px">
+              <span
+                class="speed-wpm-big"
+                id="speedWpmBig"
+                >0</span
+              >
+              <span class="speed-wpm-unit">WPM</span>
+            </div>
+          </div>
+
+          <div class="speed-track">
+            <div
+              class="speed-trail"
+              id="speedTrail"
+              style="width: 0%"
+            ></div>
+
+            <div
+              class="speed-tick"
+              style="left: 13.3%"
+            >
+              <span
+                class="speed-tick-label"
+                style="left: 13.3%"
+                >20</span
+              >
+            </div>
+            <div
+              class="speed-tick"
+              style="left: 26.6%"
+            >
+              <span
+                class="speed-tick-label"
+                style="left: 26.6%"
+                >40</span
+              >
+            </div>
+            <div
+              class="speed-tick"
+              style="left: 40%"
+            >
+              <span
+                class="speed-tick-label"
+                style="left: 40%"
+                >60</span
+              >
+            </div>
+            <div
+              class="speed-tick"
+              style="left: 53.3%"
+            >
+              <span
+                class="speed-tick-label"
+                style="left: 53.3%"
+                >80</span
+              >
+            </div>
+            <div
+              class="speed-tick"
+              style="left: 66.6%"
+            >
+              <span
+                class="speed-tick-label"
+                style="left: 66.6%"
+                >100</span
+              >
+            </div>
+            <div
+              class="speed-tick"
+              style="left: 80%"
+            >
+              <span
+                class="speed-tick-label"
+                style="left: 80%"
+                >120</span
+              >
+            </div>
+            <div
+              class="speed-tick"
+              style="left: 93.3%"
+            >
+              <span
+                class="speed-tick-label"
+                style="left: 93.3%"
+                >140</span
+              >
+            </div>
+
+            <div
+              class="speed-animal-wrap"
+              id="speedAnimalWrap"
+              style="left: 2%"
+            >
+              <span
+                class="speed-animal-emoji"
+                id="speedAnimalEmoji"
+                >🐢</span
+              >
+              <span
+                class="speed-animal-name"
+                id="speedAnimalName"
+                >TURTLE</span
+              >
+            </div>
+          </div>
+
+          <div
+            class="speed-tiers"
+            id="speedTiers"
+          >
+            <div
+              class="speed-tier active-tier"
+              data-index="0"
+            >
+              <span class="speed-tier-emoji">🐢</span>
+              <span class="speed-tier-name">Turtle</span>
+              <span class="speed-tier-range">0–20</span>
+            </div>
+            <div
+              class="speed-tier"
+              data-index="1"
+            >
+              <span class="speed-tier-emoji">🐌</span>
+              <span class="speed-tier-name">Snail</span>
+              <span class="speed-tier-range">20–40</span>
+            </div>
+            <div
+              class="speed-tier"
+              data-index="2"
+            >
+              <span class="speed-tier-emoji">🐇</span>
+              <span class="speed-tier-name">Rabbit</span>
+              <span class="speed-tier-range">40–60</span>
+            </div>
+            <div
+              class="speed-tier"
+              data-index="3"
+            >
+              <span class="speed-tier-emoji">🦅</span>
+              <span class="speed-tier-name">Eagle</span>
+              <span class="speed-tier-range">60–80</span>
+            </div>
+            <div
+              class="speed-tier"
+              data-index="4"
+            >
+              <span class="speed-tier-emoji">🐆</span>
+              <span class="speed-tier-name">Jaguar</span>
+              <span class="speed-tier-range">80–100</span>
+            </div>
+            <div
+              class="speed-tier"
+              data-index="5"
+            >
+              <span class="speed-tier-emoji">🐎</span>
+              <span class="speed-tier-name">Horse</span>
+              <span class="speed-tier-range">100–120</span>
+            </div>
+            <div
+              class="speed-tier"
+              data-index="6"
+            >
+              <span class="speed-tier-emoji">🚀</span>
+              <span class="speed-tier-name">Rocket</span>
+              <span class="speed-tier-range">120–140</span>
+            </div>
+            <div
+              class="speed-tier"
+              data-index="7"
+            >
+              <span class="speed-tier-emoji">⚡</span>
+              <span class="speed-tier-name">Lightning</span>
+              <span class="speed-tier-range">140+</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="waiting-overlay"
+        id="waitingOverlay"
+      >
+        <div class="spinner"></div>
+        <div class="waiting-text">WAITING FOR OPPONENT</div>
+        <div
+          class="waiting-sub"
+          id="waitingSubText"
+        >
+          Share your room ID to invite a friend
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ ROUND RESULT ════════════════════════ -->
+    <div
+      class="screen"
+      id="result"
+    >
+      <div
+        class="result-glow"
+        id="resultGlow"
+        style="background: var(--green); top: -100px; left: -100px"
+      ></div>
+      <div
+        class="result-title"
+        id="resultTitle"
+      >
+        WINNER!
+      </div>
+      <div
+        class="result-subtitle"
+        id="resultSubtitle"
+      >
+        Round Complete
+      </div>
+
+      <div
+        class="stats-grid"
+        id="statsGrid"
+      ></div>
+
+      <div
+        class="result-score"
+        id="resultScore"
+      ></div>
+      <div
+        id="resultMessage"
+        style="
+          font-size: 12px;
+          color: var(--mid);
+          letter-spacing: 0.2em;
+          margin-bottom: 24px;
+          text-align: center;
+        "
+      ></div>
+    </div>
+
+    <!-- ════════════════════════ MATCH END ════════════════════════ -->
+    <div
+      class="screen"
+      id="match-end"
+    >
+      <div class="trophy">🏆</div>
+      <div class="champion-label">MATCH CHAMPION</div>
+      <div
+        class="champion-name"
+        id="championName"
+      >
+        —
+      </div>
+      <div
+        class="champion-sub"
+        id="championSub"
+      >
+        Wins the match
+      </div>
+      <div
+        id="finalScoreGrid"
+        style="display: flex; gap: 32px; margin: 24px 0; align-items: center"
+      ></div>
+      <button
+        class="next-btn"
+        id="playAgainBtn"
+      >
+        PLAY AGAIN
+      </button>
+    </div>
+
+    <script>
+      // ─── Speed Tiers ───────────────────────────────────────────────────────────
+      const SPEED_TIERS = [
+        { min: 0, max: 20, emoji: "🐢", name: "TURTLE", color: "#555555" },
+        { min: 20, max: 40, emoji: "🐌", name: "SNAIL", color: "#8B7355" },
+        { min: 40, max: 60, emoji: "🐇", name: "RABBIT", color: "#00b4d8" },
+        { min: 60, max: 80, emoji: "🦅", name: "EAGLE", color: "#1a8fff" },
+        { min: 80, max: 100, emoji: "🐆", name: "JAGUAR", color: "#f5c400" },
+        { min: 100, max: 120, emoji: "🐎", name: "HORSE", color: "#ff8800" },
+        { min: 120, max: 140, emoji: "🚀", name: "ROCKET", color: "#ff2d2d" },
+        {
+          min: 140,
+          max: Infinity,
+          emoji: "⚡",
+          name: "LIGHTNING",
+          color: "#00e87a",
+        },
+      ];
+
+      const MAX_TRACK_WPM = 150;
+
+      function getTierForWPM(wpm) {
+        return (
+          SPEED_TIERS.find((t) => wpm >= t.min && wpm < t.max) ||
+          SPEED_TIERS[SPEED_TIERS.length - 1]
+        );
+      }
+
+      function updateSpeedMeter(wpm) {
+        const tier = getTierForWPM(wpm);
+        const pct = Math.min((wpm / MAX_TRACK_WPM) * 100, 97);
+
+        const meter = document.getElementById("speedMeter");
+        const wpmBig = document.getElementById("speedWpmBig");
+        const animalWrap = document.getElementById("speedAnimalWrap");
+        const animalEmoji = document.getElementById("speedAnimalEmoji");
+        const animalName = document.getElementById("speedAnimalName");
+        const trail = document.getElementById("speedTrail");
+        const tiers = document.querySelectorAll(".speed-tier");
+
+        meter.style.setProperty("--speed-color", tier.color);
+        wpmBig.textContent = wpm;
+        animalWrap.style.left = Math.max(pct - 3, 1) + "%";
+        animalEmoji.textContent = tier.emoji;
+        animalName.textContent = tier.name;
+        animalName.style.color = tier.color;
+        animalEmoji.style.filter = `drop-shadow(0 0 6px ${tier.color})`;
+        trail.style.width = pct + "%";
+        trail.style.background = `linear-gradient(90deg, transparent, ${tier.color}22)`;
+
+        const tierIndex = SPEED_TIERS.indexOf(tier);
+        tiers.forEach((el, i) => {
+          el.classList.toggle("active-tier", i === tierIndex);
+        });
+      }
+
+      function resetSpeedMeter() {
+        updateSpeedMeter(0);
+      }
+
+      // ─── State ────────────────────────────────────────────────────────────────
+      const state = {
+        ws: null,
+        playerId: null,
+        playerName: "",
+        roomId: "default",
+        difficulty: "medium",
+        sentence: "",
+        typed: "",
+        round: 1,
+        maxRounds: 3,
+        scores: {},
+        gameActive: false,
+        startTime: null,
+        sessionKey: localStorage.getItem("sessionKey") || "",
+        // Tracks which positions have been typed (correct or wrong)
+        // typed is the actual characters the user has pressed (may include wrong ones)
+        // wrongCount tracks total errors made during a round
+        wrongCount: 0,
+      };
+
+      // ─── Persistent Identity ────────────────────────────────────────────────
+      const savedName = localStorage.getItem("playerName");
+
+      if (savedName) {
+        state.playerName = savedName;
+
+        const nameInput = document.getElementById("playerName");
+
+        nameInput.value = savedName;
+        nameInput.disabled = true;
+        nameInput.style.opacity = "0.7";
+
+        document.getElementById("statusMsg").textContent =
+          `Welcome back, ${savedName}`;
+      }
+
+      // ─── UI Helpers ───────────────────────────────────────────────────────────
+      function showScreen(id) {
+        document
+          .querySelectorAll(".screen")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+      }
+
+      function notify(msg, type = "") {
+        const el = document.getElementById("notif");
+        el.textContent = msg;
+        el.className = "notif show" + (type ? " " + type : "");
+        setTimeout(() => el.classList.remove("show"), 2800);
+      }
+
+      // ─── WebSocket ────────────────────────────────────────────────────────────
+      function connect() {
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        const ws = new WebSocket(`${proto}//${location.host}`);
+
+        ws.onopen = () => {
+          ws.send(
+            JSON.stringify({
+              type: "join",
+              name: state.playerName,
+              roomId: state.roomId,
+              sessionKey: state.sessionKey,
+            }),
+          );
+        };
+
+        ws.onmessage = (e) => {
+          const msg = JSON.parse(e.data);
+          handleMessage(msg);
+        };
+
+        ws.onclose = () => {
+          if (state.gameActive) {
+            notify("Disconnected from server", "error");
+            setTimeout(() => {
+              showScreen("lobby");
+              resetLobby();
+            }, 3000);
+          }
+        };
+
+        ws.onerror = () => {
+          document.getElementById("statusMsg").textContent =
+            "Connection failed. Is the server running?";
+          document.getElementById("statusMsg").className = "status-msg error";
+        };
+
+        state.ws = ws;
+      }
+
+      function handleMessage(msg) {
+        switch (msg.type) {
+          case "connected":
+            state.playerId = msg.id;
+            break;
+
+          case "joined":
+            state.playerId = msg.id;
+            const input = document.getElementById("playerName");
+            input.value = msg.name;
+            input.disabled = true;
+
+            localStorage.setItem("playerName", msg.name);
+
+            state.playerName = msg.name;
+            setupHUDs(msg.players);
+            showScreen("game");
+            state.ws.send(
+              JSON.stringify({
+                type: "set_difficulty",
+                difficulty: state.difficulty,
+              }),
+            );
+            break;
+
+          case "player_joined":
+            setupHUDs(msg.players);
+            notify(`${msg.player.name} joined!`, "success");
+            break;
+
+          case "player_left":
+            notify("A player left", "error");
+            setupHUDs(msg.players);
+            break;
+
+          case "lobby_update":
+            document
+              .getElementById("waitingOverlay")
+              .classList.remove("hidden");
+            document.getElementById("waitingSubText").textContent = msg.message;
+            break;
+
+          case "game_paused":
+            document
+              .getElementById("waitingOverlay")
+              .classList.remove("hidden");
+            document.getElementById("waitingSubText").textContent = msg.reason;
+            state.gameActive = false;
+            document.getElementById("typingInput").disabled = true;
+            break;
+
+          case "countdown":
+            showCountdown(msg.count);
+            break;
+
+          case "game_start":
+            startGame(msg);
+            break;
+
+          case "progress_ack":
+            updateMyStats(msg);
+            break;
+
+          case "opponent_progress":
+            updateOpponentStats(msg);
+            break;
+
+          case "round_end":
+            endRound(msg);
+            break;
+
+          case "match_end":
+            endMatch(msg);
+            break;
+
+          case "difficulty_changed":
+            state.difficulty = msg.difficulty;
+            break;
+
+          case "session_created":
+            localStorage.setItem("sessionKey", msg.sessionKey);
+            localStorage.setItem("playerName", msg.name);
+
+            state.sessionKey = msg.sessionKey;
+            state.playerName = msg.name;
+
+            break;
+
+          case "error":
+            notify(msg.message, "error");
+            document.getElementById("statusMsg").textContent = msg.message;
+            document.getElementById("statusMsg").className = "status-msg error";
+            document.getElementById("joinBtn").disabled = false;
+            break;
+        }
+      }
+
+      // ─── HUD Setup ────────────────────────────────────────────────────────────
+      function setupHUDs(players) {
+        const container = document.getElementById("playersHud");
+        container.innerHTML = "";
+
+        players.forEach((p, index) => {
+          const isMe = p.id === state.playerId;
+          const hud = document.createElement("div");
+          hud.className = `player-hud p-color-${index % 10}`;
+          hud.id = `hud-${p.id}`;
+
+          hud.innerHTML = `
+      <div class="player-name-hud">
+        <span id="name-${p.id}">${p.name}</span>
+        <span class="player-badge">${isMe ? "YOU" : "OPP"}</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="bar-${p.id}"></div>
+      </div>
+      <div class="player-stats-row">
+        <div class="stat-item">
+          <div class="stat-value" id="wpm-${p.id}">0</div>
+          <div class="stat-label">WPM</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="acc-${p.id}">100%</div>
+          <div class="stat-label">ACC</div>
+        </div>
+      </div>
+      <div class="progress-pct" id="pct-${p.id}">0%</div>
+    `;
+          container.appendChild(hud);
+        });
+      }
+
+      // ─── Countdown ────────────────────────────────────────────────────────────
+      function showCountdown(count) {
+        showScreen("countdown");
+        state.gameActive = false;
+        document.getElementById("roundLabel").textContent =
+          `ROUND ${state.round} OF ${state.maxRounds}`;
+        const el = document.getElementById("countNum");
+        el.className = "countdown-num";
+        el.textContent = count;
+        void el.offsetWidth;
+        el.className = "countdown-num";
+      }
+
+      // ─── Game Start ───────────────────────────────────────────────────────────
+      function startGame(msg) {
+        state.sentence = msg.sentence;
+        state.round = msg.round;
+        state.maxRounds = msg.maxRounds;
+        state.typed = "";
+        state.gameActive = true;
+        state.startTime = null;
+        state.wrongCount = 0;
+
+        const el = document.getElementById("countNum");
+        el.className = "countdown-num go";
+        el.textContent = "GO!";
+        void el.offsetWidth;
+
+        setTimeout(() => {
+          showScreen("game");
+          document.getElementById("waitingOverlay").classList.add("hidden");
+          document.getElementById("roundInfo").textContent =
+            `ROUND ${state.round} / ${state.maxRounds}`;
+
+          renderScorePips();
+          renderSentence("");
+          resetSpeedMeter();
+          updateErrorBadge(0);
+
+          const input = document.getElementById("typingInput");
+          input.value = "";
+          input.disabled = false;
+          input.focus();
+          input.classList.remove("has-error");
+
+          document
+            .querySelectorAll(".progress-bar-fill")
+            .forEach((el) => (el.style.width = "0%"));
+          document
+            .querySelectorAll('[id^="wpm-"]')
+            .forEach((el) => (el.textContent = "0"));
+          document
+            .querySelectorAll('[id^="acc-"]')
+            .forEach((el) => (el.textContent = "100%"));
+          document
+            .querySelectorAll('[id^="pct-"]')
+            .forEach((el) => (el.textContent = "0%"));
+          document
+            .querySelectorAll(".finished-badge")
+            .forEach((el) => el.remove());
+        }, 600);
+      }
+
+      // ─── Render Sentence ──────────────────────────────────────────────────────
+      // typed = array of { char, correct } objects OR a plain string
+      // We store the actual typed chars (possibly wrong) in state.typedChars[]
+      function renderSentence(typedChars) {
+        const sentence = state.sentence;
+        const display = document.getElementById("sentenceDisplay");
+        let html = "";
+
+        for (let i = 0; i < sentence.length; i++) {
+          const expected = sentence[i];
+          const displayChar = expected === " " ? "&nbsp;" : expected;
+
+          if (i < typedChars.length) {
+            const actual = typedChars[i];
+            if (actual === expected) {
+              html += `<span class="char-correct">${displayChar}</span>`;
+            } else {
+              // Show expected char in red (the wrong key was pressed here)
+              html += `<span class="char-wrong">${displayChar}</span>`;
+            }
+          } else if (i === typedChars.length) {
+            html += `<span class="char-pending char-cursor">${displayChar}</span>`;
+          } else {
+            html += `<span class="char-pending">${displayChar}</span>`;
+          }
+        }
+
+        // If all chars typed, no trailing cursor needed
+        display.innerHTML = html;
+      }
+
+      // ─── Error badge ─────────────────────────────────────────────────────────
+      function updateErrorBadge(count) {
+        const badge = document.getElementById("errorBadge");
+        if (count === 0) {
+          badge.textContent = "";
+        } else {
+          badge.textContent = `✗ ${count} error${count !== 1 ? "s" : ""}`;
+        }
+      }
+
+      // ─── Score Pips ───────────────────────────────────────────────────────────
+      function renderScorePips() {
+        const container = document.getElementById("scoreDisplay");
+        container.innerHTML = "";
+        for (let i = 0; i < state.maxRounds; i++) {
+          const pip = document.createElement("div");
+          pip.className = "score-pip";
+          container.appendChild(pip);
+        }
+      }
+
+      // ─── Typing Handler ───────────────────────────────────────────────────────
+      // We maintain state.typedChars: array of actual characters typed (right or wrong)
+      // Backspace removes the last element. Characters are always appended.
+      // We send the "correct prefix length" to the server for progress calculation.
+
+      (function () {
+        const input = document.getElementById("typingInput");
+        let typedChars = []; // local mirror, synced with state
+
+        function syncTypedChars() {
+          state.typedChars = typedChars;
+        }
+
+        // Count how many chars from the start are correctly typed (unbroken correct prefix)
+        function correctPrefix(chars, sentence) {
+          let i = 0;
+          while (
+            i < chars.length &&
+            i < sentence.length &&
+            chars[i] === sentence[i]
+          )
+            i++;
+          return i;
+        }
+
+        // Count total errors (positions where typed char !== expected)
+        function countErrors(chars, sentence) {
+          let e = 0;
+          for (let i = 0; i < chars.length; i++) {
+            if (chars[i] !== sentence[i]) e++;
+          }
+          return e;
+        }
+
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Tab") {
+            e.preventDefault();
+            return;
+          }
+          if (!state.gameActive) return;
+
+          const sentence = state.sentence;
+
+          // Handle backspace: remove last typed char
+          if (e.key === "Backspace") {
+            e.preventDefault();
+            if (typedChars.length > 0) {
+              typedChars.pop();
+              // Keep ctrl+backspace (delete word) - remove back to last space or start
+              // (standard behaviour, just pop one for simplicity)
+            }
+            syncTypedChars();
+            renderSentence(typedChars);
+            const errs = countErrors(typedChars, sentence);
+            updateErrorBadge(errs);
+            // Clear has-error if no errors remain
+            if (errs === 0) input.classList.remove("has-error");
+            sendProgress(typedChars, sentence);
+            return;
+          }
+
+          // Ignore non-printable keys (arrows, ctrl, etc.)
+          if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+
+          // Prevent typing beyond sentence length
+          if (typedChars.length >= sentence.length) {
+            e.preventDefault();
+            return;
+          }
+
+          e.preventDefault(); // we handle all input ourselves
+
+          // Start timer on first keystroke
+          if (!state.startTime) state.startTime = Date.now();
+
+          const expected = sentence[typedChars.length];
+          const pressed = e.key;
+
+          typedChars.push(pressed);
+          syncTypedChars();
+
+          if (pressed !== expected) {
+            // Wrong key - add visual feedback but still register the char
+            input.classList.add("has-error");
+            state.wrongCount++;
+
+            // Shake the sentence display (not the input box)
+            const display = document.getElementById("sentenceDisplay");
+            display.classList.remove("shake");
+            void display.offsetWidth;
+            display.classList.add("shake");
+            setTimeout(() => display.classList.remove("shake"), 300);
+          } else {
+            // Correct - clear error style if no remaining errors
+            const errs = countErrors(typedChars, sentence);
+            if (errs === 0) input.classList.remove("has-error");
+          }
+
+          renderSentence(typedChars);
+          const errs = countErrors(typedChars, sentence);
+          updateErrorBadge(errs);
+          sendProgress(typedChars, sentence);
+
+          // Check completion: all chars typed AND all correct
+          const prefix = correctPrefix(typedChars, sentence);
+          if (
+            prefix === sentence.length &&
+            typedChars.length === sentence.length
+          ) {
+            input.disabled = true;
+            state.gameActive = false;
+            // Send final progress
+            sendProgress(typedChars, sentence, true);
+          }
+        });
+
+        // Prevent any default textarea input (we manage everything via keydown)
+        input.addEventListener("input", function (e) {
+          // Always keep textarea visually empty — we render via sentenceDisplay
+          input.value = "";
+        });
+
+        function sendProgress(typedChars, sentence, finished) {
+          if (!state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+
+          // Send the correctly-typed string up to the first error
+          // (server uses this for progress %)
+          const correctChars = correctPrefix(typedChars, sentence);
+          const correctTyped = sentence.slice(0, correctChars);
+
+          // WPM: based on correct chars typed, not total
+          const elapsed = state.startTime
+            ? (Date.now() - state.startTime) / 60000
+            : 0;
+          const wpm = elapsed > 0 ? Math.round(correctChars / 5 / elapsed) : 0;
+
+          // Accuracy: correct chars out of total typed
+          const totalTyped = typedChars.length;
+          const errors = countErrors(typedChars, sentence);
+          const accuracy =
+            totalTyped > 0
+              ? Math.round(((totalTyped - errors) / totalTyped) * 100)
+              : 100;
+
+          state.ws.send(
+            JSON.stringify({
+              type: "progress",
+              typed: correctTyped,
+              wpm,
+              accuracy,
+              finished: !!finished,
+            }),
+          );
+        }
+
+        // Expose for startGame reset
+        window._resetTypedChars = function () {
+          typedChars = [];
+          syncTypedChars();
+        };
+      })();
+
+      // ─── Stats Update ─────────────────────────────────────────────────────────
+      function updateMyStats(msg) {
+        const id = state.playerId;
+        if (document.getElementById(`bar-${id}`)) {
+          document.getElementById(`bar-${id}`).style.width = msg.progress + "%";
+          document.getElementById(`wpm-${id}`).textContent = msg.wpm;
+          document.getElementById(`acc-${id}`).textContent = msg.accuracy + "%";
+          document.getElementById(`pct-${id}`).textContent = msg.progress + "%";
+        }
+        updateSpeedMeter(msg.wpm);
+
+        if (msg.progress === 100) {
+          document.getElementById("typingInput").disabled = true;
+          state.gameActive = false;
+        }
+      }
+
+      function updateOpponentStats(msg) {
+        const id = msg.id;
+        if (document.getElementById(`bar-${id}`)) {
+          document.getElementById(`bar-${id}`).style.width = msg.progress + "%";
+          document.getElementById(`wpm-${id}`).textContent = msg.wpm;
+          document.getElementById(`acc-${id}`).textContent = msg.accuracy + "%";
+          document.getElementById(`pct-${id}`).textContent = msg.progress + "%";
+        }
+
+        if (msg.finished) {
+          const nameEl = document.getElementById(`name-${id}`);
+          if (
+            nameEl &&
+            !nameEl.parentElement.querySelector(".finished-badge")
+          ) {
+            const badge = document.createElement("span");
+            badge.className = "finished-badge";
+            badge.textContent = "DONE"; // ─── Persistent Identity ────────────────────────────────────────────────
+            const savedName = localStorage.getItem("playerName");
+
+            if (savedName) {
+              state.playerName = savedName;
+
+              const nameInput = document.getElementById("playerName");
+
+              nameInput.value = savedName;
+              nameInput.disabled = true;
+              nameInput.style.opacity = "0.7";
+
+              document.getElementById("statusMsg").textContent =
+                `Welcome back, ${savedName}`;
+            }
+            nameEl.parentElement.appendChild(badge);
+          }
+        }
+      }
+
+      // ─── Round End ────────────────────────────────────────────────────────────
+      function endRound(msg) {
+        state.gameActive = false;
+        document.getElementById("typingInput").disabled = true;
+
+        const isWinner = msg.winner && msg.winner.id === state.playerId;
+        const isDraw = !msg.winner;
+
+        const title = document.getElementById("resultTitle");
+        const sub = document.getElementById("resultSubtitle");
+        const glow = document.getElementById("resultGlow");
+
+        if (isDraw) {
+          title.className = "result-title draw";
+          title.textContent = "DRAW!";
+          glow.style.background = "var(--yellow)";
+        } else if (isWinner) {
+          title.className = "result-title win";
+          title.textContent = "YOU WIN!";
+          glow.style.background = "var(--green)";
+        } else {
+          title.className = "result-title lose";
+          title.textContent = msg.winner.name + " WINS";
+          glow.style.background = "var(--red)";
+        }
+
+        sub.textContent = `Round ${msg.round} of ${msg.maxRounds} Complete`;
+
+        const grid = document.getElementById("statsGrid");
+        grid.innerHTML = "";
+        msg.stats.forEach((s, i) => {
+          const isMe = s.id === state.playerId;
+          const card = document.createElement("div");
+          card.className = `stat-card p-color-${i % 10}`;
+          card.style.borderLeft = `4px solid var(--p-color)`;
+
+          const tier = getTierForWPM(s.wpm);
+
+          card.innerHTML = `
+      <div class="stat-card-name">${s.name}${isMe ? " (You)" : ""}</div>
+      <div class="stat-card-row">
+        <span class="stat-card-label">Animal</span>
+        <span style="font-size:22px;">${tier.emoji}</span>
+      </div>
+      <div class="stat-card-row">
+        <span class="stat-card-label">WPM</span>
+        <span class="stat-card-val">${s.wpm}</span>
+      </div>
+      <div class="stat-card-row">
+        <span class="stat-card-label">Accuracy</span>
+        <span class="stat-card-val">${s.accuracy}%</span>
+      </div>
+      <div class="stat-card-row">
+        <span class="stat-card-label">Progress</span>
+        <span class="stat-card-val">${s.progress}%</span>
+      </div>
+      <div class="stat-card-row">
+        <span class="stat-card-label">Score</span>
+        <span class="stat-card-val">${s.score}</span>
+      </div>
+    `;
+          grid.appendChild(card);
+        });
+
+        const myScore = msg.scores[state.playerId] || 0;
+        document.getElementById("resultScore").innerHTML =
+          `Your Score: ${myScore}`;
+        document.getElementById("resultMessage").textContent =
+          "Next round starting soon...";
+
+        showScreen("result");
+      }
+
+      // ─── Match End ────────────────────────────────────────────────────────────
+      function endMatch(msg) {
+        const isWinner = msg.winner && msg.winner.id === state.playerId;
+        document.getElementById("championName").textContent = msg.winner
+          ? msg.winner.name
+          : "DRAW";
+        document.getElementById("championSub").textContent = isWinner
+          ? "🎉 That's you! Congrats!"
+          : "Better luck next time!";
+
+        const grid = document.getElementById("finalScoreGrid");
+        grid.innerHTML = "";
+        msg.players.forEach((p, i) => {
+          const score = msg.scores[p.id] || 0;
+          const isMe = p.id === state.playerId;
+          const div = document.createElement("div");
+          div.style.cssText = "text-align:center; min-width:80px;";
+          div.innerHTML = `
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:48px; line-height:1;" class="p-color-${i % 10}">${score}</div>
+      <div style="font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--mid);">${p.name}${isMe ? " (You)" : ""}</div>
+    `;
+          grid.appendChild(div);
+        });
+
+        showScreen("match-end");
+      }
+
+      // ─── Lobby ────────────────────────────────────────────────────────────────
+      document.getElementById("joinBtn").addEventListener("click", () => {
+        const input = document.getElementById("playerName");
+        const name = input.disabled ? state.playerName : input.value.trim();
+        const room =
+          document.getElementById("roomId").value.trim() || "default";
+
+        if (!state.sessionKey && !name) {
+          document.getElementById("statusMsg").textContent =
+            "Please enter your name!";
+          document.getElementById("statusMsg").className = "status-msg error";
+          document.getElementById("playerName").focus();
+          return;
+        }
+
+        state.playerName = name;
+        state.roomId = room;
+        document.getElementById("joinBtn").disabled = true;
+        document.getElementById("statusMsg").textContent = "Connecting...";
+        document.getElementById("statusMsg").className = "status-msg waiting";
+        connect();
+      });
+
+      document.querySelectorAll(".diff-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".diff-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.difficulty = btn.dataset.diff;
+          if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+            state.ws.send(
+              JSON.stringify({
+                type: "set_difficulty",
+                difficulty: state.difficulty,
+              }),
+            );
+          }
+        });
+      });
+
+      document.getElementById("playAgainBtn").addEventListener("click", () => {
+        showScreen("lobby");
+        resetLobby();
+      });
+
+      document.getElementById("playerName").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("joinBtn").click();
+      });
+
+      // Override startGame to also reset typedChars
+      const _origStartGame = startGame;
+      // startGame already calls state.typed = '' and state.wrongCount = 0
+      // We hook into it via the exported reset function
+      const _origStartGameWrapped = function (msg) {
+        _origStartGame(msg);
+        if (window._resetTypedChars) window._resetTypedChars();
+      };
+      // Re-export — handleMessage calls startGame directly, so we patch it
+      window.startGame = _origStartGameWrapped;
+
+      function resetLobby() {
+        document.getElementById("joinBtn").disabled = false;
+        document.getElementById("statusMsg").textContent =
+          "Enter your name and connect to a room";
+        document.getElementById("statusMsg").className = "status-msg";
+        if (state.ws) state.ws.close();
+        state.ws = null;
+        state.gameActive = false;
+        resetSpeedMeter();
+        if (window._resetTypedChars) window._resetTypedChars();
+      }
+
+      document.getElementById("playerName").focus();
+    </script>
+  </body>
+</html>

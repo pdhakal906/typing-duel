@@ -18,15 +18,20 @@ const DB_NAME = "typing_duel";
 const mongo = new MongoClient(MONGO_URI);
 
 let playersCollection;
+let matchHistoryCollection;
 
 async function connectMongo() {
   await mongo.connect();
 
   const db = mongo.db(DB_NAME);
   playersCollection = db.collection("players");
+  matchHistoryCollection = db.collection("match_history");
 
   await playersCollection.createIndex({ name: 1 }, { unique: true });
   await playersCollection.createIndex({ sessionKey: 1 });
+  await matchHistoryCollection.createIndex({ timestamp: -1 });
+  await matchHistoryCollection.createIndex({ playerName: 1 });
+  await matchHistoryCollection.createIndex({ isWinner: 1 });
 
   console.log("[mongo] Connected");
 }
@@ -37,6 +42,106 @@ connectMongo().catch((err) => {
 });
 
 app.use(express.static(__dirname));
+app.use(express.json());
+
+// ─── API Routes ───────────────────────────────────────────────────────────────
+
+// Get player stats and recent games
+app.get("/api/player-stats/:name", async (req, res) => {
+  try {
+    const playerName = req.params.name;
+    const games = await matchHistoryCollection
+      .find({ playerName })
+      .sort({ timestamp: -1 })
+      .limit(100)
+      .toArray();
+
+    if (games.length === 0) {
+      return res.json({
+        playerName,
+        totalGames: 0,
+        wins: 0,
+        avgWPM: 0,
+        avgAccuracy: 0,
+        recentGames: [],
+        bestWPM: 0,
+      });
+    }
+
+    const wins = games.filter((g) => g.isWinner).length;
+    const avgWPM = Math.round(games.reduce((sum, g) => sum + g.wpm, 0) / games.length);
+    const avgAccuracy = Math.round(games.reduce((sum, g) => sum + g.accuracy, 0) / games.length);
+    const bestWPM = Math.max(...games.map((g) => g.wpm));
+
+    res.json({
+      playerName,
+      totalGames: games.length,
+      wins,
+      winRate: Math.round((wins / games.length) * 100),
+      avgWPM,
+      avgAccuracy,
+      bestWPM,
+      recentGames: games.slice(0, 10),
+    });
+  } catch (err) {
+    console.error("[api] Error fetching player stats:", err);
+    res.status(500).json({ error: "Failed to fetch stats" });
+  }
+});
+
+// Get recent games across all players
+app.get("/api/recent-games", async (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 20;
+    const games = await matchHistoryCollection
+      .find({})
+      .sort({ timestamp: -1 })
+      .limit(limit)
+      .toArray();
+
+    res.json({ games });
+  } catch (err) {
+    console.error("[api] Error fetching recent games:", err);
+    res.status(500).json({ error: "Failed to fetch games" });
+  }
+});
+
+// Get best performing players
+app.get("/api/best-stats", async (req, res) => {
+  try {
+    const stats = await matchHistoryCollection
+      .aggregate([
+        {
+          $group: {
+            _id: "$playerName",
+            totalGames: { $sum: 1 },
+            wins: {
+              $sum: { $cond: [{ $eq: ["$isWinner", true] }, 1, 0] },
+            },
+            avgWPM: { $avg: "$wpm" },
+            avgAccuracy: { $avg: "$accuracy" },
+            bestWPM: { $max: "$wpm" },
+          },
+        },
+        {
+          $addFields: {
+            winRate: {
+              $round: [{ $multiply: [{ $divide: ["$wins", "$totalGames"] }, 100] }, 0],
+            },
+          },
+        },
+        { $sort: { bestWPM: -1 } },
+        { $limit: 10 },
+      ])
+      .toArray();
+
+    res.json({ stats });
+  } catch (err) {
+    console.error("[api] Error fetching best stats:", err);
+    res.status(500).json({ error: "Failed to fetch stats" });
+  }
+});
+
 
 // ─── Sentence Cache ───────────────────────────────────────────────────────────
 // We cache fetched sentences so we don't hammer APIs on every round
@@ -236,7 +341,7 @@ function checkWinner(room) {
   return finished[0];
 }
 
-function endRound(room, winner) {
+async function endRound(room, winner) {
   room.state = "round_end";
 
   if (winner) {
@@ -252,6 +357,28 @@ function endRound(room, winner) {
     finished: p.finished,
     score: room.scores[p.id] || 0,
   }));
+
+  // Store match history for each player
+  const historyRecords = room.players.map((p) => ({
+    playerId: p.id,
+    playerName: p.name,
+    roomId: room.id,
+    round: room.round,
+    maxRounds: room.maxRounds,
+    winner: winner ? { id: winner.id, name: winner.name } : null,
+    isWinner: winner ? winner.id === p.id : false,
+    wpm: p.wpm,
+    accuracy: p.accuracy,
+    wrongCount: Math.max(0, p.typed.length - Array.from(p.typed).filter((c, i) => c === room.sentence[i]).length),
+    progress: p.progress,
+    timestamp: new Date(),
+  }));
+
+  try {
+    await matchHistoryCollection.insertMany(historyRecords);
+  } catch (err) {
+    console.error("[history] Failed to store match history:", err);
+  }
 
   broadcastAll(room, {
     type: "round_end",

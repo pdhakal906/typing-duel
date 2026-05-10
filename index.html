@@ -1130,6 +1130,152 @@
         animation: shakeInput 0.25s ease;
       }
 
+      /* ══════════ STATS & HISTORY ══════════ */
+      .stats-history-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        width: 100%;
+        max-width: 1200px;
+        margin-top: 32px;
+      }
+
+      .stats-panel {
+        background: #111;
+        border: 1px solid var(--dim);
+        padding: 20px;
+        border-left: 3px solid var(--red);
+      }
+
+      .stats-panel-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 14px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--red);
+        margin-bottom: 16px;
+      }
+
+      .stats-intro {
+        font-size: 12px;
+        color: var(--mid);
+        margin-bottom: 16px;
+      }
+
+      .game-item {
+        background: #0d0d0d;
+        border: 1px solid #222;
+        padding: 12px;
+        margin-bottom: 8px;
+        border-left: 3px solid var(--mid);
+      }
+
+      .game-item.winner {
+        border-left-color: var(--green);
+      }
+
+      .game-item.loser {
+        border-left-color: var(--red);
+      }
+
+      .game-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+
+      .game-item-players {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--white);
+        font-family: "Syne", sans-serif;
+      }
+
+      .game-item-winner {
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 1px 6px;
+        border-radius: 2px;
+      }
+
+      .game-item-winner.win {
+        background: var(--green);
+        color: var(--black);
+      }
+
+      .game-item-winner.lose {
+        background: var(--red);
+        color: var(--white);
+      }
+
+      .game-item-stats {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: var(--mid);
+      }
+
+      .stat-mini-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .stat-mini-val {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 16px;
+        color: var(--yellow);
+      }
+
+      .stat-mini-label {
+        font-size: 8px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .best-stats-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .best-player-item {
+        background: #0d0d0d;
+        border: 1px solid #222;
+        padding: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-left: 3px solid var(--blue);
+      }
+
+      .best-player-name {
+        font-family: "Syne", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--white);
+        flex: 1;
+      }
+
+      .best-player-stat {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 14px;
+        color: var(--green);
+        margin-right: 8px;
+      }
+
+      .loading-spinner {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--dim);
+        border-top-color: var(--red);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
       @media (max-width: 600px) {
         .players-hud {
           grid-template-columns: 1fr;
@@ -1148,6 +1294,9 @@
         }
         .speed-tier {
           min-width: 60px;
+        }
+        .stats-history-container {
+          grid-template-columns: 1fr;
         }
       }
     </style>
@@ -1221,6 +1370,11 @@
         >
           Enter your name and connect to a room
         </div>
+      </div>
+
+      <!-- Stats & History Section -->
+      <div class="stats-history-container" id="statsContainer">
+        <!-- Will be populated by JavaScript -->
       </div>
     </div>
 
@@ -2289,6 +2443,95 @@
         showScreen("match-end");
       }
 
+      // ─── Stats & History Loading ───────────────────────────────────────────────
+      async function loadStatsAndHistory() {
+        const container = document.getElementById("statsContainer");
+        if (!container) return;
+
+        try {
+          // Fetch recent games
+          const recentRes = await fetch("/api/recent-games?limit=10");
+          const recentData = await recentRes.json();
+
+          // Fetch best stats
+          const bestRes = await fetch("/api/best-stats");
+          const bestData = await bestRes.json();
+
+          // Create Recent Games Panel
+          const recentPanel = document.createElement("div");
+          recentPanel.className = "stats-panel";
+          recentPanel.innerHTML = `<div class="stats-panel-title">📊 Recent Games</div>`;
+
+          if (recentData.games && recentData.games.length > 0) {
+            recentData.games.slice(0, 8).forEach((game) => {
+              const gameDiv = document.createElement("div");
+              const isWinner = game.isWinner;
+              gameDiv.className = `game-item ${isWinner ? "winner" : "loser"}`;
+              gameDiv.innerHTML = `
+        <div class="game-item-header">
+          <div class="game-item-players">${game.playerName}</div>
+          <div class="game-item-winner ${isWinner ? "win" : "lose"}">
+            ${isWinner ? "WIN" : "LOSS"}
+          </div>
+        </div>
+        <div class="game-item-stats">
+          <div class="stat-mini-item">
+            <div class="stat-mini-val">${game.wpm}</div>
+            <div class="stat-mini-label">WPM</div>
+          </div>
+          <div class="stat-mini-item">
+            <div class="stat-mini-val">${game.accuracy}%</div>
+            <div class="stat-mini-label">ACC</div>
+          </div>
+          <div class="stat-mini-item">
+            <div class="stat-mini-val">${game.wrongCount}</div>
+            <div class="stat-mini-label">ERRORS</div>
+          </div>
+        </div>
+      `;
+              recentPanel.appendChild(gameDiv);
+            });
+          } else {
+            recentPanel.innerHTML += `<div class="stats-intro">No games yet. Play to see history!</div>`;
+          }
+
+          // Create Best Stats Panel
+          const bestPanel = document.createElement("div");
+          bestPanel.className = "stats-panel";
+          bestPanel.style.borderLeftColor = "var(--green)";
+          bestPanel.innerHTML = `<div class="stats-panel-title" style="color: var(--green);">🏆 Top Players</div>`;
+
+          if (bestData.stats && bestData.stats.length > 0) {
+            const statsList = document.createElement("div");
+            statsList.className = "best-stats-list";
+            bestData.stats.slice(0, 5).forEach((player, idx) => {
+              const playerDiv = document.createElement("div");
+              playerDiv.className = "best-player-item";
+              playerDiv.style.borderLeftColor = `hsl(${idx * 60}, 70%, 50%)`;
+              playerDiv.innerHTML = `
+        <div class="best-player-name">#${idx + 1} ${player._id}</div>
+        <div class="best-player-stat">${Math.round(player.bestWPM)} WPM</div>
+      `;
+              statsList.appendChild(playerDiv);
+            });
+            bestPanel.appendChild(statsList);
+          } else {
+            bestPanel.innerHTML += `<div class="stats-intro">No stats yet. Play to get ranked!</div>`;
+          }
+
+          // Populate container
+          container.innerHTML = "";
+          container.appendChild(recentPanel);
+          container.appendChild(bestPanel);
+        } catch (err) {
+          console.error("[stats] Failed to load:", err);
+          const container = document.getElementById("statsContainer");
+          if (container) {
+            container.innerHTML = `<div class="stats-panel"><div class="stats-panel-title">Error Loading Stats</div></div>`;
+          }
+        }
+      }
+
       // ─── Lobby ────────────────────────────────────────────────────────────────
       document.getElementById("joinBtn").addEventListener("click", () => {
         const input = document.getElementById("playerName");
@@ -2361,6 +2604,10 @@
         resetSpeedMeter();
         if (window._resetTypedChars) window._resetTypedChars();
       }
+
+      // Load stats and history on page load, and refresh every 30 seconds
+      loadStatsAndHistory();
+      setInterval(loadStatsAndHistory, 30000);
 
       document.getElementById("playerName").focus();
     </script>
